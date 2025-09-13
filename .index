@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Senha Moderno</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Estilos Customizados -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            /* Fundo com gradiente animado */
+            background: linear-gradient(-45deg, #111827, #1f2937, #374151, #4f46e5);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Efeito Glassmorphism */
+        .glass-card {
+            background: rgba(31, 41, 55, 0.5); /* bg-gray-800 com 50% de opacidade */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Estilização customizada para o range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: rgba(17, 24, 39, 0.5); /* gray-900 com opacidade */
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #6366f1; /* indigo-500 */
+            cursor: pointer;
+            border-radius: 50%;
+            border: 3px solid #e5e7eb; /* gray-200 */
+            transition: transform .2s ease-in-out;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            background: #6366f1; /* indigo-500 */
+            cursor: pointer;
+            border-radius: 50%;
+            border: 3px solid #e5e7eb; /* gray-200 */
+        }
+
+        .checkbox-custom {
+            accent-color: #6366f1; /* indigo-500 */
+        }
+    </style>
+</head>
+<body class="text-gray-200 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-md mx-auto">
+        
+        <!-- Logo e Título -->
+        <div class="flex flex-col items-center mb-8">
+            <img src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=512,h=512,fit=contain/AoPWQXQDzns4ZDDg/design-sem-nome-16-YNqBnKWk80iRep51.png" 
+                 alt="Logo" 
+                 class="h-28 w-28 mb-4"
+                 onerror="this.onerror=null;this.src='https://placehold.co/112x112/111827/e5e7eb?text=Logo';">
+            <h1 class="text-4xl font-bold text-white tracking-tight">Gerador de Senha</h1>
+            <p class="text-gray-400 mt-2 text-lg">Crie senhas inquebráveis</p>
+        </div>
+
+        <div class="glass-card rounded-2xl shadow-2xl p-6 space-y-6">
+            
+            <!-- Display da Senha Gerada e botão de cópia -->
+            <div class="relative flex items-center">
+                <input id="password-display" type="text" readonly placeholder="Pressione 'Gerar Senha'"
+                       class="w-full bg-gray-900/70 text-xl font-mono text-center text-green-400 p-4 rounded-lg border border-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-12 transition-colors">
+                <button id="copy-button" title="Copiar para a área de transferência" class="absolute right-2 p-2 text-gray-400 hover:text-white transition-colors duration-200 rounded-md hover:bg-gray-700/50">
+                    <i class="ph-fill ph-copy text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- Medidor de Força da Senha -->
+            <div class="w-full">
+                <div class="h-2 bg-gray-700/50 rounded-full overflow-hidden">
+                    <div id="strength-bar" class="h-full rounded-full transition-all duration-300"></div>
+                </div>
+                <p id="strength-text" class="text-right text-sm mt-1 font-medium"></p>
+            </div>
+
+            <!-- Configurações da Senha -->
+            <div class="space-y-4">
+                <!-- Comprimento da Senha -->
+                <div class="flex items-center justify-between">
+                    <label for="length" class="text-lg font-medium">Comprimento</label>
+                    <span id="length-value" class="text-xl font-bold text-indigo-300 w-12 text-center bg-gray-900/70 py-1 rounded-md">16</span>
+                </div>
+                <input type="range" id="length" min="8" max="64" value="16" class="w-full">
+                
+                <!-- Opções de Caracteres -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4">
+                    <label class="flex items-center bg-gray-700/50 p-3 rounded-lg cursor-pointer hover:bg-gray-700/80 transition-colors">
+                        <i class="ph-bold ph-text-aa text-xl text-indigo-300"></i>
+                        <span class="ml-3 text-base">Maiúsculas</span>
+                        <input id="uppercase" type="checkbox" checked class="checkbox-custom h-5 w-5 rounded ml-auto">
+                    </label>
+                    <label class="flex items-center bg-gray-700/50 p-3 rounded-lg cursor-pointer hover:bg-gray-700/80 transition-colors">
+                        <i class="ph-bold ph-hash text-xl text-indigo-300"></i>
+                        <span class="ml-3 text-base">Números</span>
+                        <input id="numbers" type="checkbox" checked class="checkbox-custom h-5 w-5 rounded ml-auto">
+                    </label>
+                    <label class="flex items-center bg-gray-700/50 p-3 rounded-lg cursor-pointer hover:bg-gray-700/80 transition-colors">
+                        <i class="ph-bold ph-asterisk text-xl text-indigo-300"></i>
+                        <span class="ml-3 text-base">Símbolos</span>
+                        <input id="symbols" type="checkbox" checked class="checkbox-custom h-5 w-5 rounded ml-auto">
+                    </label>
+                    <label class="flex items-center bg-gray-700/50 p-3 rounded-lg cursor-not-allowed opacity-60">
+                         <i class="ph-bold ph-text-a-underline text-xl text-gray-400"></i>
+                        <span class="ml-3 text-base text-gray-400">Minúsculas</span>
+                        <input id="lowercase" type="checkbox" checked disabled class="checkbox-custom h-5 w-5 rounded ml-auto">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Botão de Gerar -->
+            <div>
+                <button id="generate-button" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg text-lg transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+                    <i class="ph-fill ph-magic-wand text-2xl"></i>
+                    Gerar Senha
+                </button>
+            </div>
+             <!-- Mensagem de erro -->
+            <div id="error-message" class="text-red-400 text-center font-medium h-6"></div>
+        </div>
+    </div>
+
+    <script>
+        // Seletores de Elementos do DOM
+        const lengthSlider = document.getElementById('length');
+        const lengthValue = document.getElementById('length-value');
+        const passwordDisplay = document.getElementById('password-display');
+        const generateButton = document.getElementById('generate-button');
+        const copyButton = document.getElementById('copy-button');
+        const uppercaseCheckbox = document.getElementById('uppercase');
+        const numbersCheckbox = document.getElementById('numbers');
+        const symbolsCheckbox = document.getElementById('symbols');
+        const errorMessage = document.getElementById('error-message');
+        const strengthBar = document.getElementById('strength-bar');
+        const strengthText = document.getElementById('strength-text');
+
+        // Conjuntos de caracteres
+        const charSets = {
+            lowercase: 'abcdefghijklmnopqrstuvwxyz',
+            uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            numbers: '0123456789',
+            symbols: '!@#$%^&*()_+-=[]{}|;:,.<>/?'
+        };
+
+        const strengthLevels = {
+            0: { text: "Muito Fraca", color: "bg-red-600", width: "w-1/4" },
+            1: { text: "Fraca", color: "bg-orange-500", width: "w-1/2" },
+            2: { text: "Média", color: "bg-yellow-400", width: "w-3/4" },
+            3: { text: "Forte", color: "bg-green-500", width: "w-full" },
+            4: { text: "Muito Forte", color: "bg-emerald-500", width: "w-full" }
+        };
+
+        // Função para calcular a força da senha
+        function calculateStrength(password, options) {
+            let score = 0;
+            if (password.length >= 12) score++;
+            if (password.length >= 16) score++;
+            if (options.uppercase) score++;
+            if (options.numbers) score++;
+            if (options.symbols) score++;
+            return Math.min(score, 4); // Limita o score máximo
+        }
+
+        // Função para atualizar a UI da força da senha
+        function updateStrengthUI(password) {
+            const options = {
+                uppercase: uppercaseCheckbox.checked,
+                numbers: numbersCheckbox.checked,
+                symbols: symbolsCheckbox.checked,
+            };
+            const score = calculateStrength(password, options);
+            const level = strengthLevels[score];
+
+            strengthBar.className = `h-full rounded-full transition-all duration-500 ${level.width} ${level.color}`;
+            strengthText.textContent = level.text;
+            strengthText.className = `text-right text-sm mt-1 font-medium ${level.color.replace('bg-', 'text-')}`;
+        }
+
+        // Atualiza o valor do comprimento exibido
+        lengthSlider.addEventListener('input', (e) => {
+            lengthValue.textContent = e.target.value;
+            // Atualiza a força ao deslizar
+            if (passwordDisplay.value) {
+                updateStrengthUI(passwordDisplay.value);
+            }
+        });
+
+        // Função para obter um número aleatório seguro em um intervalo
+        function getSecureRandomNumber(max) {
+            const randomValues = new Uint32Array(1);
+            crypto.getRandomValues(randomValues);
+            return randomValues[0] % max;
+        }
+
+        // Função principal para gerar a senha
+        function generatePassword() {
+            const length = parseInt(lengthSlider.value);
+            const includeUppercase = uppercaseCheckbox.checked;
+            const includeNumbers = numbersCheckbox.checked;
+            const includeSymbols = symbolsCheckbox.checked;
+
+            if (!includeUppercase && !includeNumbers && !includeSymbols) {
+                showError("Selecione ao menos um tipo de caractere!");
+                return null;
+            }
+
+            let availableChars = charSets.lowercase;
+            let password = [];
+            
+            // Garante que pelo menos um caractere de cada tipo selecionado esteja na senha
+            if (includeUppercase) {
+                availableChars += charSets.uppercase;
+                password.push(charSets.uppercase[getSecureRandomNumber(charSets.uppercase.length)]);
+            }
+            if (includeNumbers) {
+                availableChars += charSets.numbers;
+                password.push(charSets.numbers[getSecureRandomNumber(charSets.numbers.length)]);
+            }
+            if (includeSymbols) {
+                availableChars += charSets.symbols;
+                password.push(charSets.symbols[getSecureRandomNumber(charSets.symbols.length)]);
+            }
+            
+            // Garante ao menos uma minúscula se o espaço permitir
+            if(length > password.length){
+                 password.push(charSets.lowercase[getSecureRandomNumber(charSets.lowercase.length)]);
+            }
+
+            // Preenche o resto da senha
+            const remainingLength = length - password.length;
+            for (let i = 0; i < remainingLength; i++) {
+                const randomIndex = getSecureRandomNumber(availableChars.length);
+                password.push(availableChars[randomIndex]);
+            }
+
+            // Embaralha a senha (Fisher-Yates shuffle)
+            for (let i = password.length - 1; i > 0; i--) {
+                const j = getSecureRandomNumber(i + 1);
+                [password[i], password[j]] = [password[j], password[i]];
+            }
+
+            return password.join('');
+        }
+
+        // Event listener para o botão de gerar
+        generateButton.addEventListener('click', () => {
+            const newPassword = generatePassword();
+            if (newPassword) {
+                passwordDisplay.value = newPassword;
+                passwordDisplay.classList.remove('text-green-400');
+                passwordDisplay.classList.add('text-indigo-300');
+                updateStrengthUI(newPassword);
+            }
+        });
+
+        // Event listener para o botão de copiar
+        copyButton.addEventListener('click', () => {
+            const password = passwordDisplay.value;
+            if (!password) {
+                showError("Gere uma senha antes de copiar!");
+                return;
+            }
+            
+            const textArea = document.createElement('textarea');
+            textArea.value = password;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                const originalIcon = copyButton.innerHTML;
+                copyButton.innerHTML = `<i class="ph-fill ph-check-circle text-2xl text-green-400"></i>`;
+                setTimeout(() => {
+                    copyButton.innerHTML = originalIcon;
+                }, 2000);
+            } catch (err) {
+                showError("Falha ao copiar a senha.");
+            }
+            document.body.removeChild(textArea);
+        });
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            setTimeout(() => {
+                errorMessage.textContent = '';
+            }, 3000);
+        }
+
+        // Gera uma senha inicial ao carregar a página
+        window.addEventListener('load', () => {
+             const newPassword = generatePassword();
+             if (newPassword) {
+                passwordDisplay.value = newPassword;
+                updateStrengthUI(newPassword);
+             }
+        });
+
+        // Adiciona listeners para atualizar a força da senha em tempo real
+        [uppercaseCheckbox, numbersCheckbox, symbolsCheckbox].forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                if (passwordDisplay.value) {
+                    updateStrengthUI(passwordDisplay.value);
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
